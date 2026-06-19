@@ -1,7 +1,7 @@
 <script lang="ts">
   import { viewStore, type ViewMode } from '../stores/viewStore'
 
-  const views: ViewMode[] = ['treemap', 'sunburst', 'list']
+  const views: ViewMode[] = ['sunburst', 'treemap', 'list']
 </script>
 
 <div class="view-switcher">

@@ -19,6 +19,14 @@ export async function cancelScan(scanId: string): Promise<void> {
   return invoke('cancel_scan', { scanId })
 }
 
+export async function getScanSnapshot(scanId: string): Promise<ScanResult> {
+  return invoke<ScanResult>('get_scan_snapshot', { scanId })
+}
+
+export async function chooseFolder(): Promise<string | null> {
+  return invoke<string | null>('choose_folder')
+}
+
 export async function revealInFileManager(path: string): Promise<void> {
   return invoke('reveal_in_file_manager', { path })
 }
@@ -33,14 +41,14 @@ export async function listVolumes(): Promise<VolumeSummary[]> {
 
 export async function listenToScanEvents(handlers: {
   started?: (event: ScanEvent) => void
-  batch?: (event: ScanEvent) => void
+  batch?: (events: ScanEvent[]) => void
   completed?: (result: ScanResult) => void
   cancelled?: (result: ScanResult) => void
   failed?: (message: { scan_id: string; error: { message: string } }) => void
 }): Promise<UnlistenFn[]> {
   const subscriptions = await Promise.all([
     listen('scan://started', (event: Event<ScanEvent>) => handlers.started?.(event.payload)),
-    listen('scan://batch', (event: Event<ScanEvent>) => handlers.batch?.(event.payload)),
+    listen('scan://batch', (event: Event<ScanEvent[]>) => handlers.batch?.(event.payload)),
     listen('scan://completed', (event: Event<ScanResult>) => handlers.completed?.(event.payload)),
     listen('scan://cancelled', (event: Event<ScanResult>) => handlers.cancelled?.(event.payload)),
     listen('scan://failed', (event: Event<{ scan_id: string; error: { message: string } }>) =>

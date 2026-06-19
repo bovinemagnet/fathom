@@ -1,19 +1,34 @@
 <script lang="ts">
+  import { chooseFolder } from '../api/tauri'
   import { settingsStore } from '../stores/settingsStore'
   import { scanStore } from '../stores/scanStore'
 
   let rootPath = ''
+  let pickerError: string | null = null
 
-  async function start() {
-    if (!rootPath.trim()) return
+  async function startPath(path = rootPath) {
+    const trimmed = path.trim()
+    if (!trimmed) return
     const settings = $settingsStore
     await scanStore.startScan({
-      root_path: rootPath,
+      root_path: trimmed,
       follow_symlinks: settings.followSymlinks,
       include_hidden: settings.includeHidden,
-      stay_on_same_filesystem: false,
-      calculate_physical_size: false,
+      stay_on_same_filesystem: settings.stayOnSameFilesystem,
+      calculate_physical_size: settings.calculatePhysicalSize,
     })
+  }
+
+  async function pickFolder() {
+    pickerError = null
+    try {
+      const selected = await chooseFolder()
+      if (!selected) return
+      rootPath = selected
+      await startPath(selected)
+    } catch (error) {
+      pickerError = error instanceof Error ? error.message : String(error)
+    }
   }
 </script>
 
@@ -30,7 +45,31 @@
   <div class="path-picker">
     <label for="root-path">Folder path</label>
     <input id="root-path" bind:value={rootPath} placeholder="/Users/example" />
-    <button type="button" on:click={start}>Choose folder</button>
+    <div class="actions inline-actions">
+      <button type="button" on:click={pickFolder}>Choose folder</button>
+      <button type="button" class="secondary" on:click={() => startPath()} disabled={!rootPath.trim()}>Scan path</button>
+    </div>
+    {#if pickerError}
+      <p class="error-text">{pickerError}</p>
+    {/if}
+    <label class="setting-row">
+      <input
+        type="checkbox"
+        checked={$settingsStore.includeHidden}
+        on:change={(event) =>
+          settingsStore.updateSetting('includeHidden', (event.currentTarget as HTMLInputElement).checked)}
+      />
+      Include hidden files
+    </label>
+    <label class="setting-row">
+      <input
+        type="checkbox"
+        checked={$settingsStore.followSymlinks}
+        on:change={(event) =>
+          settingsStore.updateSetting('followSymlinks', (event.currentTarget as HTMLInputElement).checked)}
+      />
+      Follow symlinks
+    </label>
   </div>
 
   <div class="placeholder-grid">
@@ -40,7 +79,7 @@
     </div>
     <div class="placeholder-card">
       <h3>Volumes</h3>
-      <p>Drive shortcuts and richer volume metadata are placeholders in this first pass.</p>
+      <p>Drive shortcuts are listed in the sidebar and can be scanned directly.</p>
     </div>
   </div>
 </section>

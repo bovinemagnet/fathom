@@ -1,7 +1,7 @@
 use std::{
     fs,
     path::{Path, PathBuf},
-    process::Command,
+    process::{Command, Output},
 };
 
 use serde::{Deserialize, Serialize};
@@ -36,6 +36,58 @@ pub fn reveal_in_file_manager(path: &str) -> Result<(), String> {
     #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
     {
         Err("reveal is not supported on this platform".into())
+    }
+}
+
+pub fn choose_folder() -> Result<Option<String>, String> {
+    #[cfg(target_os = "macos")]
+    {
+        let script = r#"POSIX path of (choose folder with prompt "Choose a folder to scan")"#;
+        return optional_output(Command::new("osascript").arg("-e").arg(script));
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        let script = r#"
+Add-Type -AssemblyName System.Windows.Forms
+$dialog = New-Object System.Windows.Forms.FolderBrowserDialog
+$dialog.Description = 'Choose a folder to scan'
+if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+  [Console]::Out.Write($dialog.SelectedPath)
+}
+"#;
+        return optional_output(
+            Command::new("powershell")
+                .arg("-NoProfile")
+                .arg("-Command")
+                .arg(script),
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        match optional_output(
+            Command::new("zenity")
+                .arg("--file-selection")
+                .arg("--directory")
+                .arg("--title=Choose a folder to scan"),
+        ) {
+            Ok(selection) => return Ok(selection),
+            Err(_) => {
+                return optional_output(
+                    Command::new("kdialog")
+                        .arg("--getexistingdirectory")
+                        .arg(".")
+                        .arg("--title")
+                        .arg("Choose a folder to scan"),
+                );
+            }
+        }
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    {
+        Err("folder picker is not supported on this platform".into())
     }
 }
 
@@ -95,6 +147,31 @@ fn run(command: &mut Command) -> Result<(), String> {
                 Err(format!("command exited with status: {status}"))
             }
         })
+}
+
+fn optional_output(command: &mut Command) -> Result<Option<String>, String> {
+    command
+        .output()
+        .map_err(|error| error.to_string())
+        .and_then(parse_optional_output)
+}
+
+fn parse_optional_output(output: Output) -> Result<Option<String>, String> {
+    let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
+    if output.status.success() {
+        return Ok((!stdout.is_empty()).then_some(stdout));
+    }
+
+    let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
+    if stdout.is_empty() && stderr.is_empty() {
+        Ok(None)
+    } else {
+        Err(if stderr.is_empty() {
+            format!("folder picker exited with status: {}", output.status)
+        } else {
+            stderr
+        })
+    }
 }
 
 fn volume_roots() -> Vec<PathBuf> {

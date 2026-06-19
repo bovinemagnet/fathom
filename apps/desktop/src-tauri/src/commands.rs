@@ -1,6 +1,8 @@
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, State};
 
+use fathom_core::ScanResult;
+
 use crate::{platform_actions, scan_sessions::ScanSessionManager};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -35,6 +37,19 @@ pub async fn cancel_scan(
     state: State<'_, ScanSessionManager>,
 ) -> Result<(), String> {
     state.cancel_scan(&scan_id)
+}
+
+#[tauri::command]
+pub async fn get_scan_snapshot(
+    scan_id: String,
+    state: State<'_, ScanSessionManager>,
+) -> Result<ScanResult, String> {
+    state.get_scan_snapshot(&scan_id)
+}
+
+#[tauri::command]
+pub async fn choose_folder() -> Result<Option<String>, String> {
+    platform_actions::choose_folder()
 }
 
 #[tauri::command]
