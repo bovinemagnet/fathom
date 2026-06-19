@@ -12,5 +12,5 @@ export function formatBytes(bytes: number): string {
     return `${Math.round(value)} ${units[unitIndex]}`
   }
 
-  return `${value.toFixed(value >= 10 ? 1 : 1)} ${units[unitIndex]}`
+  return `${value.toFixed(1)} ${units[unitIndex]}`
 }

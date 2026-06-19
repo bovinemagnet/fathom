@@ -11,6 +11,8 @@ coverage
 # Tauri / frontend artifacts
 apps/desktop/dist
 apps/desktop/.svelte-kit
+apps/desktop/src-tauri/gen
+*.tsbuildinfo
 
 # Temporary files
 tmp

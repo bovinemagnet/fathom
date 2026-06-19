@@ -100,7 +100,6 @@ fn reports_cancellation_and_keeps_partial_results() {
 
     let cancellation = CancellationToken::new();
     let token = cancellation.clone();
-    let (_, sink) = collect_events();
     let sink = Arc::new(FnEventSink::new(move |event| {
         if matches!(event, ScanEvent::NodeDiscovered { .. }) {
             token.cancel();
