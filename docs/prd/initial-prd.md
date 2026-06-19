@@ -285,20 +285,22 @@ The first useful version should include:
 
 ## 10. Post-MVP Scope
 
+> Status (2026-06-19): several v1.1 items delivered alongside Milestone 6 — ✅ done · 🟡 partial · ⬜ not started.
+
 Potential v1.1 features:
 
-1. Scan history.
-2. Rescan previous location.
-3. Save scan snapshots locally.
-4. Compare two scans.
-5. Search within scan results.
-6. Extension/type filtering.
-7. Minimum size threshold.
-8. Developer cache detection.
-9. Move to Trash / Recycle Bin.
-10. Export scan to JSON or CSV.
-11. Keyboard shortcuts.
-12. Better platform-specific size calculations.
+1. ✅ Scan history. — local JSON snapshots (see [ADR 0004](../decisions/0004-json-scan-history.md)).
+2. ✅ Rescan previous location. — "Rescan" reuses the current scan request.
+3. ✅ Save scan snapshots locally.
+4. ⬜ Compare two scans.
+5. ✅ Search within scan results. — tree-wide, size-ranked.
+6. 🟡 Extension/type filtering. — file-type breakdown + list filter exist; no dedicated extension filter yet.
+7. ⬜ Minimum size threshold.
+8. ✅ Developer cache detection. — recognised-cache badges.
+9. ⬜ Move to Trash / Recycle Bin.
+10. ✅ Export scan to JSON or CSV.
+11. ⬜ Keyboard shortcuts.
+12. ⬜ Better platform-specific size calculations.
 
 Potential v2 features:
 

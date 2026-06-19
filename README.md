@@ -4,15 +4,24 @@ Fathom is a local-first, cross-platform desktop app for visually exploring disk 
 
 It scans folders and drives, builds a usage tree, and helps you understand where your storage has gone through visual views such as treemaps, sunbursts, and ranked lists.
 
-Fathom is currently an early prototype. The MVP focuses on safe inspection only: scanning, visualising, opening, and revealing files. It does not delete files.
+Fathom focuses on safe inspection only: scanning, visualising, opening, and revealing files. It does not delete files.
 
 ## Current status
 
-This repository contains the first milestone scaffold:
+The MVP and the first round of power features are complete:
 
-- `fathom-core`: a reusable Rust scanner library.
+- `fathom-core`: a reusable Rust scanner library (recursive scan, apparent-size aggregation, error collection, cancellation).
 - `fathom-cli`: a CLI for validating scanner output.
-- `apps/desktop`: a Tauri v2 + Svelte desktop prototype with progressive scan events.
+- `apps/desktop`: a Tauri v2 + Svelte desktop app with progressive scan events.
+
+Delivered features:
+
+- Treemap, sunburst, and list visualisations with breadcrumb drill-down.
+- Detail panel with largest children and file-type breakdown.
+- Tree-wide search, and developer-cache badges (`node_modules`, `.gradle`, `target`, …).
+- Native reveal/open, persisted settings, and dark/light/system theming.
+- Export to JSON/CSV and local scan history (saved snapshots) — see [ADR 0004](docs/decisions/0004-json-scan-history.md).
+- macOS bundle via `tauri build`; cross-platform release CI in `.github/workflows/release.yml` (push a `v*` tag to build all platforms).
 
 ## Prerequisites
 
