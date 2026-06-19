@@ -2,11 +2,13 @@ import { describe, expect, it } from 'vitest'
 
 import type { Node } from './api/types'
 import {
+  classifyDeveloperCache,
   filterNodes,
   getBreadcrumbs,
   getFileTypeBreakdown,
   getLargestChildren,
   percentageOf,
+  searchNodes,
   sortNodes,
 } from './nodeAnalysis'
 
@@ -92,5 +94,39 @@ describe('nodeAnalysis', () => {
 
   it('groups file type summaries recursively', () => {
     expect(getFileTypeBreakdown(1, nodes).map((item) => item.label)).toEqual(['Video', 'Code', 'Documents'])
+  })
+
+  it('searches the whole tree, ranked by size, respecting the limit', () => {
+    // Empty query yields nothing.
+    expect(searchNodes('', nodes)).toEqual([])
+    // Matches anywhere in the tree by name (case-insensitive): movie.mp4, readme.md, main.ts.
+    expect(
+      searchNodes('m', nodes)
+        .map((item) => item.id)
+        .sort(),
+    ).toEqual([3, 4, 5])
+    // Largest matches first: movie.mp4 (150) > main.ts (120) > readme.md (30).
+    expect(searchNodes('m', nodes).map((item) => item.id)).toEqual([3, 5, 4])
+    // Limit caps the result count.
+    expect(searchNodes('m', nodes, 1).map((item) => item.id)).toEqual([3])
+  })
+
+  it('recognises developer cache folders', () => {
+    expect(classifyDeveloperCache(node({ name: 'node_modules', kind: 'directory' }))?.label).toBe(
+      'Node.js dependencies',
+    )
+    // Match is case-insensitive on the folder name.
+    expect(classifyDeveloperCache(node({ name: 'DerivedData', kind: 'directory' }))?.label).toBe(
+      'Xcode derived data',
+    )
+    expect(classifyDeveloperCache(node({ name: '.venv', kind: 'directory' }))?.label).toBe(
+      'Python virtual environment',
+    )
+  })
+
+  it('does not flag ordinary folders or same-named files', () => {
+    expect(classifyDeveloperCache(node({ name: 'src', kind: 'directory' }))).toBeNull()
+    // A file that merely shares a cache name is not a cache.
+    expect(classifyDeveloperCache(node({ name: 'node_modules', kind: 'file' }))).toBeNull()
   })
 })

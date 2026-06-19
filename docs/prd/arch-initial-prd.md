@@ -1421,7 +1421,7 @@ Initial ADRs:
 
 ## 29. MVP Engineering Milestones
 
-### Milestone A: Scanner Core
+### Milestone A: Scanner Core ✅
 
 Deliverables:
 
@@ -1433,7 +1433,7 @@ Deliverables:
 * Unit tests.
 * CLI prototype.
 
-### Milestone B: Tauri Shell
+### Milestone B: Tauri Shell ✅
 
 Deliverables:
 
@@ -1443,7 +1443,7 @@ Deliverables:
 * Cancel scan command.
 * Event stream from backend to frontend.
 
-### Milestone C: Basic Results UI
+### Milestone C: Basic Results UI ✅
 
 Deliverables:
 
@@ -1453,7 +1453,7 @@ Deliverables:
 * Error panel.
 * Reveal in file manager.
 
-### Milestone D: Treemap View
+### Milestone D: Treemap View ✅
 
 Deliverables:
 
@@ -1464,7 +1464,7 @@ Deliverables:
 * Drilldown.
 * Breadcrumb.
 
-### Milestone E: Sunburst View
+### Milestone E: Sunburst View ✅
 
 Deliverables:
 
@@ -1475,7 +1475,7 @@ Deliverables:
 * Drilldown.
 * Centre/back navigation.
 
-### Milestone F: Polish and Packaging
+### Milestone F: Polish and Packaging 🟡
 
 Deliverables:
 
@@ -1488,35 +1488,39 @@ Deliverables:
 
 ## 30. Recommended First Implementation Sequence
 
-1. Create Rust workspace.
-2. Build scanner core with tests.
-3. Add CLI to validate scanner output.
-4. Create Tauri app.
-5. Wire start/cancel scan.
-6. Stream progress to frontend.
-7. Build list view first.
-8. Build treemap second.
-9. Build sunburst third.
-10. Add native reveal/open.
-11. Add permission error panel.
-12. Add settings.
-13. Package for macOS.
-14. Package for Windows.
-15. Package for Linux.
+> Status (2026-06-19): steps 1–13 ✅ complete; Windows/Linux packaging (14–15) 🟡 wired via `.github/workflows/release.yml` but not yet produced.
+
+1. ✅ Create Rust workspace.
+2. ✅ Build scanner core with tests.
+3. ✅ Add CLI to validate scanner output.
+4. ✅ Create Tauri app.
+5. ✅ Wire start/cancel scan.
+6. ✅ Stream progress to frontend.
+7. ✅ Build list view first.
+8. ✅ Build treemap second.
+9. ✅ Build sunburst third.
+10. ✅ Add native reveal/open.
+11. ✅ Add permission error panel.
+12. ✅ Add settings.
+13. ✅ Package for macOS. — `.app` + `.dmg` built and verified locally.
+14. 🟡 Package for Windows. — release CI workflow added; bundle not yet produced.
+15. 🟡 Package for Linux. — release CI workflow added; bundle not yet produced.
 
 This order reduces risk because the scanner can be validated before visual polish begins.
 
 ## 31. Definition of Done for Architecture MVP
 
+> Status (2026-06-19): 9/10 met. Platform packaging (item 10) is partial — macOS bundle built; Windows/Linux wired via release CI but not yet produced.
+
 The architecture MVP is complete when:
 
-1. Scanner core works independently from UI.
-2. Scanner has automated tests.
-3. Desktop app can start and cancel scans.
-4. Events stream from scanner to frontend.
-5. UI remains responsive during scanning.
-6. At least one visualisation consumes the shared scan model.
-7. Permission errors are captured and displayed.
-8. Platform reveal/open actions work on all target platforms.
-9. No destructive file operations are available.
-10. The app can be packaged for macOS, Windows, and Linux.
+1. ✅ Scanner core works independently from UI.
+2. ✅ Scanner has automated tests.
+3. ✅ Desktop app can start and cancel scans.
+4. ✅ Events stream from scanner to frontend.
+5. ✅ UI remains responsive during scanning.
+6. ✅ At least one visualisation consumes the shared scan model.
+7. ✅ Permission errors are captured and displayed.
+8. 🟡 Platform reveal/open actions work on all target platforms. — implemented for macOS/Windows/Linux; exercised on macOS only.
+9. ✅ No destructive file operations are available.
+10. 🟡 The app can be packaged for macOS, Windows, and Linux. — macOS bundle built + verified; Windows/Linux via `.github/workflows/release.yml`, not yet produced.

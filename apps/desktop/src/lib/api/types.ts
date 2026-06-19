@@ -80,6 +80,17 @@ export interface StartScanResponse {
   scan_id: string
 }
 
+export interface SnapshotMeta {
+  id: string
+  root_path: string
+  saved_at: number
+  apparent_bytes: number
+  file_count: number
+  directory_count: number
+  error_count: number
+  status: ScanStatus
+}
+
 export interface VolumeSummary {
   id: string
   name: string

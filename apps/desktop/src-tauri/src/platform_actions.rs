@@ -112,6 +112,88 @@ pub fn open_path(path: &str) -> Result<(), String> {
     }
 }
 
+/// Prompts for a destination via the native save dialog and writes `contents`.
+/// Returns the saved path, or `None` if the user cancelled.
+pub fn save_file(default_name: &str, contents: &str) -> Result<Option<String>, String> {
+    let target = match save_dialog(default_name)? {
+        Some(path) => path,
+        None => return Ok(None),
+    };
+    fs::write(&target, contents).map_err(|error| error.to_string())?;
+    Ok(Some(target))
+}
+
+/// Restricts an export filename to a conservative allowlist before it is
+/// interpolated into platform dialog scripts (osascript/PowerShell/zenity),
+/// preventing command/AppleScript injection via a hostile `suggested_name`.
+fn sanitize_export_name(name: &str) -> String {
+    let cleaned: String = name
+        .chars()
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-') {
+                c
+            } else {
+                '-'
+            }
+        })
+        .collect();
+    if cleaned.is_empty() {
+        "fathom-scan".to_string()
+    } else {
+        cleaned
+    }
+}
+
+fn save_dialog(default_name: &str) -> Result<Option<String>, String> {
+    let safe_name = sanitize_export_name(default_name);
+
+    #[cfg(target_os = "macos")]
+    {
+        let script = format!(
+            "try\nPOSIX path of (choose file name with prompt \"Export scan\" default name \"{safe_name}\")\non error number -128\nreturn \"\"\nend try"
+        );
+        return optional_output(Command::new("osascript").arg("-e").arg(&script));
+    }
+
+    #[cfg(target_os = "windows")]
+    {
+        let script = format!(
+            r#"
+Add-Type -AssemblyName System.Windows.Forms
+$dialog = New-Object System.Windows.Forms.SaveFileDialog
+$dialog.FileName = '{safe_name}'
+if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {{
+  [Console]::Out.Write($dialog.FileName)
+}}
+"#
+        );
+        return optional_output(
+            Command::new("powershell")
+                .arg("-NoProfile")
+                .arg("-Command")
+                .arg(script),
+        );
+    }
+
+    #[cfg(target_os = "linux")]
+    {
+        return optional_output(
+            Command::new("zenity")
+                .arg("--file-selection")
+                .arg("--save")
+                .arg("--confirm-overwrite")
+                .arg(format!("--filename={safe_name}"))
+                .arg("--title=Export scan"),
+        );
+    }
+
+    #[cfg(not(any(target_os = "macos", target_os = "windows", target_os = "linux")))]
+    {
+        let _ = safe_name;
+        Err("save dialog is not supported on this platform".into())
+    }
+}
+
 pub fn list_volumes() -> Vec<VolumeSummary> {
     volume_roots()
         .into_iter()
@@ -171,6 +253,27 @@ fn parse_optional_output(output: Output) -> Result<Option<String>, String> {
         } else {
             stderr
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sanitize_export_name;
+
+    #[test]
+    fn export_name_allows_only_safe_characters() {
+        // A clean name passes through unchanged.
+        assert_eq!(sanitize_export_name("fathom-root.json"), "fathom-root.json");
+        // Shell/AppleScript metacharacters are stripped to dashes.
+        let hostile = sanitize_export_name("a\"; rm -rf / #.json");
+        assert!(
+            hostile
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-')),
+            "unexpected character in {hostile}"
+        );
+        // An empty/all-stripped name falls back to a default.
+        assert_eq!(sanitize_export_name(""), "fathom-scan");
     }
 }
 

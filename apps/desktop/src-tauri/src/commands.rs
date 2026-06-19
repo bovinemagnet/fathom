@@ -3,7 +3,11 @@ use tauri::{AppHandle, State};
 
 use fathom_core::ScanResult;
 
-use crate::{platform_actions, scan_sessions::ScanSessionManager};
+use crate::{
+    platform_actions,
+    scan_sessions::ScanSessionManager,
+    snapshots::{self, SnapshotMeta},
+};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct StartScanRequest {
@@ -65,4 +69,32 @@ pub async fn open_path(path: String) -> Result<(), String> {
 #[tauri::command]
 pub async fn list_volumes() -> Result<Vec<VolumeSummary>, String> {
     Ok(platform_actions::list_volumes())
+}
+
+#[tauri::command]
+pub async fn export_scan(
+    suggested_name: String,
+    contents: String,
+) -> Result<Option<String>, String> {
+    platform_actions::save_file(&suggested_name, &contents)
+}
+
+#[tauri::command]
+pub async fn save_snapshot(app: AppHandle, result: ScanResult) -> Result<SnapshotMeta, String> {
+    snapshots::save(&app, &result)
+}
+
+#[tauri::command]
+pub async fn list_snapshots(app: AppHandle) -> Result<Vec<SnapshotMeta>, String> {
+    snapshots::list(&app)
+}
+
+#[tauri::command]
+pub async fn load_snapshot(app: AppHandle, id: String) -> Result<ScanResult, String> {
+    snapshots::load(&app, &id)
+}
+
+#[tauri::command]
+pub async fn delete_snapshot(app: AppHandle, id: String) -> Result<(), String> {
+    snapshots::delete(&app, &id)
 }

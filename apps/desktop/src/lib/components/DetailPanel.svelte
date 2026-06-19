@@ -1,7 +1,7 @@
 <script lang="ts">
   import { openPath, revealInFileManager } from '../api/tauri'
   import { formatBytes } from '../formatBytes'
-  import { getFileTypeBreakdown, getLargestChildren, percentageOf, sizeOf } from '../nodeAnalysis'
+  import { classifyDeveloperCache, getFileTypeBreakdown, getLargestChildren, percentageOf, sizeOf } from '../nodeAnalysis'
   import { scanStore } from '../stores/scanStore'
   import { viewStore } from '../stores/viewStore'
 
@@ -13,6 +13,7 @@
     : null
   $: largestChildren = selectedNode ? getLargestChildren(selectedNode.id, $scanStore.nodes, 6, sizeMode) : []
   $: fileTypes = selectedNode ? getFileTypeBreakdown(selectedNode.id, $scanStore.nodes, 6) : []
+  $: developerCache = selectedNode ? classifyDeveloperCache(selectedNode) : null
 
   async function copyPath(path: string) {
     await navigator.clipboard.writeText(path)
@@ -22,6 +23,12 @@
 <section class="panel detail-panel">
   <h3>Details</h3>
   {#if selectedNode}
+    {#if developerCache}
+      <div class="cache-badge" title={developerCache.hint}>
+        <span class="badge">Dev cache</span>
+        <span>{developerCache.label} — {developerCache.hint}</span>
+      </div>
+    {/if}
     <dl>
       <div><dt>Name</dt><dd>{selectedNode.name}</dd></div>
       <div><dt>Path</dt><dd class="path">{selectedNode.path}</dd></div>

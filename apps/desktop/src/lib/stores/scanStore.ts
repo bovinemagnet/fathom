@@ -56,6 +56,7 @@ export type ScanStoreState = {
   volumes: VolumeSummary[]
   lastFailure: string | null
   currentRequest: StartScanRequest | null
+  lastResult: ScanResult | null
 }
 
 const initialState: ScanStoreState = {
@@ -69,6 +70,7 @@ const initialState: ScanStoreState = {
   volumes: [],
   lastFailure: null,
   currentRequest: null,
+  lastResult: null,
 }
 
 export function createScanStore(api: ScanApi = defaultScanApi) {
@@ -92,6 +94,7 @@ export function createScanStore(api: ScanApi = defaultScanApi) {
         current_path: state.progress?.current_path ?? null,
       },
       currentRequest: state.currentRequest,
+      lastResult: result,
     }))
     viewStore.setSelectedRootNodeId(result.root_id)
   }
@@ -196,6 +199,10 @@ export function createScanStore(api: ScanApi = defaultScanApi) {
     },
     selectNode(nodeId: number | null) {
       update((state) => ({ ...state, selectedNodeId: nodeId }))
+    },
+    loadResult(result: ScanResult) {
+      viewStore.setSelectedRootNodeId(null)
+      replaceFromResult(result)
     },
   }
 }

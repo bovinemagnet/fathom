@@ -1,7 +1,14 @@
 import { invoke } from '@tauri-apps/api/core'
 import { listen, type Event, type UnlistenFn } from '@tauri-apps/api/event'
 
-import type { ScanEvent, ScanResult, StartScanRequest, StartScanResponse, VolumeSummary } from './types'
+import type {
+  ScanEvent,
+  ScanResult,
+  SnapshotMeta,
+  StartScanRequest,
+  StartScanResponse,
+  VolumeSummary,
+} from './types'
 
 declare global {
   interface Window {
@@ -37,6 +44,26 @@ export async function openPath(path: string): Promise<void> {
 
 export async function listVolumes(): Promise<VolumeSummary[]> {
   return invoke<VolumeSummary[]>('list_volumes')
+}
+
+export async function exportScan(suggestedName: string, contents: string): Promise<string | null> {
+  return invoke<string | null>('export_scan', { suggestedName, contents })
+}
+
+export async function saveSnapshot(result: ScanResult): Promise<SnapshotMeta> {
+  return invoke<SnapshotMeta>('save_snapshot', { result })
+}
+
+export async function listSnapshots(): Promise<SnapshotMeta[]> {
+  return invoke<SnapshotMeta[]>('list_snapshots')
+}
+
+export async function loadSnapshot(id: string): Promise<ScanResult> {
+  return invoke<ScanResult>('load_snapshot', { id })
+}
+
+export async function deleteSnapshot(id: string): Promise<void> {
+  return invoke('delete_snapshot', { id })
 }
 
 export async function listenToScanEvents(handlers: {
