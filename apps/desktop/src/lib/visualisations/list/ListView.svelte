@@ -2,6 +2,7 @@
   import { revealInFileManager } from '../../api/tauri'
   import { formatBytes } from '../../formatBytes'
   import {
+    classifyDeveloperCache,
     filterNodes,
     getNodeChildren,
     percentageOf,
@@ -76,7 +77,13 @@
             on:click={() => scanStore.selectNode(node.id)}
             on:dblclick={() => drillInto(node.id)}
           >
-            <td>{node.name}</td>
+            <td>
+              {node.name}
+              {#if classifyDeveloperCache(node)}
+                {@const cache = classifyDeveloperCache(node)}
+                <span class="badge" title={cache?.hint}>{cache?.label}</span>
+              {/if}
+            </td>
             <td>{node.kind}</td>
             <td>{formatBytes(sizeOf(node, sizeMode))}</td>
             <td>{percentageOf(sizeOf(node, sizeMode), rootNode ? sizeOf(rootNode, sizeMode) : 0).toFixed(1)}%</td>

@@ -1,10 +1,22 @@
 <script lang="ts">
+  import { onMount } from 'svelte'
+
   import { chooseFolder } from '../api/tauri'
+  import { formatBytes } from '../formatBytes'
+  import { historyStore } from '../stores/historyStore'
   import { settingsStore } from '../stores/settingsStore'
   import { scanStore } from '../stores/scanStore'
 
   let rootPath = ''
   let pickerError: string | null = null
+
+  onMount(() => {
+    historyStore.refresh()
+  })
+
+  function savedAtLabel(seconds: number): string {
+    return new Date(seconds * 1000).toLocaleString()
+  }
 
   async function startPath(path = rootPath) {
     const trimmed = path.trim()
@@ -75,7 +87,33 @@
   <div class="placeholder-grid">
     <div class="placeholder-card">
       <h3>Recent scans</h3>
-      <p>Recent scan history is coming soon.</p>
+      {#if $historyStore.snapshots.length === 0}
+        <p>No saved scans yet. Run a scan, then choose “Save scan” to keep a local snapshot.</p>
+      {:else}
+        <ul class="history-list">
+          {#each $historyStore.snapshots as snapshot (snapshot.id)}
+            <li>
+              <button type="button" class="history-open" on:click={() => historyStore.open(snapshot.id)}>
+                <span class="history-path">{snapshot.root_path}</span>
+                <span class="history-meta">
+                  {formatBytes(snapshot.apparent_bytes)} · {snapshot.file_count.toLocaleString()} files · {savedAtLabel(snapshot.saved_at)}
+                </span>
+              </button>
+              <button
+                type="button"
+                class="secondary table-action"
+                title="Delete snapshot"
+                on:click={() => historyStore.remove(snapshot.id)}
+              >
+                Delete
+              </button>
+            </li>
+          {/each}
+        </ul>
+      {/if}
+      {#if $historyStore.error}
+        <p class="error-text">{$historyStore.error}</p>
+      {/if}
     </div>
     <div class="placeholder-card">
       <h3>Volumes</h3>

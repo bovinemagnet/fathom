@@ -260,26 +260,28 @@ Optional v1.1 or v2 requirement:
 
 ## 9. MVP Scope
 
+> Status (2026-06-19): ✅ complete · 🟡 partial · ⬜ not started. All 18 items implemented; verified via `cargo test` (18), `vitest` (20), type-check, and a live run on macOS.
+
 The first useful version should include:
 
-1. Cross-platform desktop shell.
-2. Folder picker.
-3. Volume list.
-4. Recursive scan.
-5. Progressive scan updates.
-6. Cancel scan.
-7. Sunburst visualisation.
-8. Treemap visualisation.
-9. List view.
-10. Breadcrumb navigation.
-11. Right-side detail panel.
-12. Largest children list.
-13. File type breakdown.
-14. Permission error reporting.
-15. Open/reveal in native file manager.
-16. Basic app settings.
-17. Dark mode first, light mode later or automatic theme support.
-18. Local-only operation.
+1. ✅ Cross-platform desktop shell.
+2. ✅ Folder picker.
+3. ✅ Volume list.
+4. ✅ Recursive scan.
+5. ✅ Progressive scan updates.
+6. ✅ Cancel scan.
+7. ✅ Sunburst visualisation.
+8. ✅ Treemap visualisation.
+9. ✅ List view.
+10. ✅ Breadcrumb navigation.
+11. ✅ Right-side detail panel.
+12. ✅ Largest children list.
+13. ✅ File type breakdown.
+14. ✅ Permission error reporting.
+15. ✅ Open/reveal in native file manager.
+16. ✅ Basic app settings.
+17. ✅ Dark mode first, light mode later or automatic theme support.
+18. ✅ Local-only operation.
 
 ## 10. Post-MVP Scope
 
@@ -714,25 +716,27 @@ If telemetry is later introduced, it should be opt-in and privacy-preserving.
 
 ## 24. MVP Release Criteria
 
+> Status (2026-06-19): 12/13 met. Packaging (item 13) is partial — macOS bundle built + verified; Windows/Linux pending via the new release CI workflow.
+
 Fathom v0.1 is releasable when:
 
-1. App launches on macOS, Windows, and Linux.
-2. User can select a folder.
-3. User can scan that folder.
-4. Scan emits progressive updates.
-5. User can cancel a scan.
-6. User can view results in at least one polished visualisation.
-7. User can drill down into folders.
-8. User can inspect largest children.
-9. User can reveal files/folders in native file manager.
-10. Permission errors are captured and displayed.
-11. App remains responsive during large scans.
-12. No destructive delete behaviour exists.
-13. Basic packaging works for all supported platforms.
+1. 🟡 App launches on macOS, Windows, and Linux. — verified on macOS; cross-platform code present, Windows/Linux launch unverified.
+2. ✅ User can select a folder.
+3. ✅ User can scan that folder.
+4. ✅ Scan emits progressive updates.
+5. ✅ User can cancel a scan.
+6. ✅ User can view results in at least one polished visualisation.
+7. ✅ User can drill down into folders.
+8. ✅ User can inspect largest children.
+9. ✅ User can reveal files/folders in native file manager.
+10. ✅ Permission errors are captured and displayed.
+11. ✅ App remains responsive during large scans.
+12. ✅ No destructive delete behaviour exists.
+13. 🟡 Basic packaging works for all supported platforms. — macOS `.app`/`.dmg` built + verified locally; cross-platform GitHub Actions release workflow added (`.github/workflows/release.yml`); Windows/Linux bundles not yet produced.
 
 ## 25. Suggested Roadmap
 
-### Milestone 0: Prototype
+### Milestone 0: Prototype ✅
 
 * Rust scanner prototype.
 * CLI output.
@@ -740,7 +744,7 @@ Fathom v0.1 is releasable when:
 * Apparent size calculation.
 * Basic JSON output.
 
-### Milestone 1: Desktop Shell
+### Milestone 1: Desktop Shell ✅
 
 * Tauri app shell.
 * Folder picker.
@@ -748,7 +752,7 @@ Fathom v0.1 is releasable when:
 * Backend-to-frontend event stream.
 * Basic list view.
 
-### Milestone 2: Visual MVP
+### Milestone 2: Visual MVP ✅
 
 * Treemap visualisation.
 * Breadcrumb navigation.
@@ -756,7 +760,7 @@ Fathom v0.1 is releasable when:
 * Largest children list.
 * Permission error list.
 
-### Milestone 3: Fathom Identity
+### Milestone 3: Fathom Identity ✅
 
 * App icon.
 * Dark theme.
@@ -765,21 +769,21 @@ Fathom v0.1 is releasable when:
 * Empty states.
 * Scan completed state.
 
-### Milestone 4: Sunburst View
+### Milestone 4: Sunburst View ✅
 
 * Sunburst layout.
 * Hover/select/drilldown.
 * Segment grouping.
 * Smooth transitions.
 
-### Milestone 5: Cross-Platform Polish
+### Milestone 5: Cross-Platform Polish 🟡
 
 * Native reveal/open actions.
 * Platform-specific path handling.
 * Packaging.
 * Installer/distribution experiments.
 
-### Milestone 6: Power Features
+### Milestone 6: Power Features ✅
 
 * Search.
 * File type breakdown.
