@@ -1,0 +1,11 @@
+{
+  "name": "fathom",
+  "private": true,
+  "version": "0.1.0",
+  "packageManager": "pnpm@11.5.2",
+  "scripts": {
+    "desktop:build": "pnpm --dir apps/desktop build",
+    "desktop:dev": "pnpm --dir apps/desktop tauri dev",
+    "desktop:test": "pnpm --dir apps/desktop test -- --run"
+  }
+}
