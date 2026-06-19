@@ -13,7 +13,16 @@
     {#if $scanStore.progress.current_path}
       <span class="truncate">{$scanStore.progress.current_path}</span>
     {/if}
+    {#if $scanStore.status === 'completedWithErrors'}
+      <span class="warning-text">Partial results</span>
+    {/if}
+    {#if $scanStore.lastFailure}
+      <span class="error-text">{$scanStore.lastFailure}</span>
+    {/if}
   {:else}
-    <span>Status: waiting to scan</span>
+    <span>Status: {$scanStore.status === 'failed' ? 'failed' : 'waiting to scan'}</span>
+    {#if $scanStore.lastFailure}
+      <span class="error-text">{$scanStore.lastFailure}</span>
+    {/if}
   {/if}
 </footer>

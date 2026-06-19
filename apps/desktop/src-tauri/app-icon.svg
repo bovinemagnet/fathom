@@ -1,0 +1,22 @@
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#162a40"/>
+      <stop offset="1" stop-color="#0b1118"/>
+    </linearGradient>
+    <linearGradient id="ring" x1="512" y1="300" x2="512" y2="820" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7ec2ff"/>
+      <stop offset="1" stop-color="#3f8fe6"/>
+    </linearGradient>
+  </defs>
+  <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#bg)"/>
+  <!-- Concentric sounding rings opening downward: fathoming the depths -->
+  <g stroke="url(#ring)" stroke-linecap="round" fill="none">
+    <path d="M 252 470 A 260 260 0 0 0 772 470" stroke-width="46" opacity="0.35"/>
+    <path d="M 312 530 A 200 200 0 0 0 712 530" stroke-width="46" opacity="0.6"/>
+    <path d="M 372 590 A 140 140 0 0 0 652 590" stroke-width="46" opacity="0.85"/>
+  </g>
+  <!-- Plumb line dropping to a sounding point -->
+  <line x1="512" y1="300" x2="512" y2="690" stroke="#cfe6ff" stroke-width="30" stroke-linecap="round"/>
+  <circle cx="512" cy="724" r="44" fill="#cfe6ff"/>
+</svg>

@@ -3,7 +3,10 @@ mod platform_actions;
 mod scan_sessions;
 mod settings;
 
-use commands::{cancel_scan, list_volumes, open_path, reveal_in_file_manager, start_scan};
+use commands::{
+    cancel_scan, choose_folder, get_scan_snapshot, list_volumes, open_path, reveal_in_file_manager,
+    start_scan,
+};
 use scan_sessions::ScanSessionManager;
 
 fn main() {
@@ -12,6 +15,8 @@ fn main() {
         .invoke_handler(tauri::generate_handler![
             start_scan,
             cancel_scan,
+            get_scan_snapshot,
+            choose_folder,
             reveal_in_file_manager,
             open_path,
             list_volumes

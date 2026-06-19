@@ -1,14 +1,41 @@
 import { writable } from 'svelte/store'
 
 import {
-  cancelScan as cancelScanRequest,
-  isTauri,
-  listVolumes,
-  listenToScanEvents,
-  startScan as startScanRequest,
+  cancelScan as tauriCancelScan,
+  getScanSnapshot as tauriGetScanSnapshot,
+  isTauri as tauriIsTauri,
+  listVolumes as tauriListVolumes,
+  listenToScanEvents as tauriListenToScanEvents,
+  startScan as tauriStartScan,
 } from '../api/tauri'
 import type { Node, ScanEvent, ScanResult, ScanStatus, StartScanRequest, VolumeSummary } from '../api/types'
 import { viewStore } from './viewStore'
+
+export type ScanEventHandlers = {
+  started?: (event: ScanEvent) => void
+  batch?: (events: ScanEvent[]) => void
+  completed?: (result: ScanResult) => void
+  cancelled?: (result: ScanResult) => void
+  failed?: (message: { scan_id: string; error: { message: string } }) => void
+}
+
+export type ScanApi = {
+  isTauri: boolean
+  listVolumes: () => Promise<VolumeSummary[]>
+  listenToScanEvents: (handlers: ScanEventHandlers) => Promise<unknown[]>
+  startScan: (request: StartScanRequest) => Promise<{ scan_id: string }>
+  cancelScan: (scanId: string) => Promise<void>
+  getScanSnapshot: (scanId: string) => Promise<ScanResult>
+}
+
+const defaultScanApi: ScanApi = {
+  isTauri: tauriIsTauri,
+  listVolumes: tauriListVolumes,
+  listenToScanEvents: tauriListenToScanEvents,
+  startScan: tauriStartScan,
+  cancelScan: tauriCancelScan,
+  getScanSnapshot: tauriGetScanSnapshot,
+}
 
 type ProgressState = {
   files_scanned: number
@@ -28,6 +55,7 @@ export type ScanStoreState = {
   errors: { path: string; kind: string; message: string }[]
   volumes: VolumeSummary[]
   lastFailure: string | null
+  currentRequest: StartScanRequest | null
 }
 
 const initialState: ScanStoreState = {
@@ -40,9 +68,10 @@ const initialState: ScanStoreState = {
   errors: [],
   volumes: [],
   lastFailure: null,
+  currentRequest: null,
 }
 
-function createScanStore() {
+export function createScanStore(api: ScanApi = defaultScanApi) {
   const { subscribe, set, update } = writable<ScanStoreState>(initialState)
   let initialized = false
 
@@ -62,6 +91,7 @@ function createScanStore() {
         errors: result.stats.error_count,
         current_path: state.progress?.current_path ?? null,
       },
+      currentRequest: state.currentRequest,
     }))
     viewStore.setSelectedRootNodeId(result.root_id)
   }
@@ -69,7 +99,7 @@ function createScanStore() {
   return {
     subscribe,
     initialize: async () => {
-      if (initialized || !isTauri) {
+      if (initialized || !api.isTauri) {
         initialized = true
         return
       }
@@ -78,7 +108,7 @@ function createScanStore() {
       update((state) => ({ ...state, volumes: [] }))
 
       try {
-        const volumes = await listVolumes()
+        const volumes = await api.listVolumes()
         update((state) => ({ ...state, volumes }))
       } catch (error) {
         update((state) => ({
@@ -87,7 +117,7 @@ function createScanStore() {
         }))
       }
 
-      await listenToScanEvents({
+      await api.listenToScanEvents({
         started: (event) => {
           update((state) => ({
             ...state,
@@ -95,8 +125,8 @@ function createScanStore() {
             status: 'running',
           }))
         },
-        batch: (event) => {
-          update((state) => reduceEvent(state, event))
+        batch: (events) => {
+          update((state) => events.reduce(reduceEvent, state))
         },
         completed: (result) => replaceFromResult(result),
         cancelled: (result) => replaceFromResult(result),
@@ -110,12 +140,15 @@ function createScanStore() {
       })
     },
     async startScan(request: StartScanRequest) {
-      const response = await startScanRequest(request)
-      set({
+      const response = await api.startScan(request)
+      viewStore.setSelectedRootNodeId(null)
+      update((state) => ({
         ...initialState,
+        volumes: state.volumes,
         activeScanId: response.scan_id,
         status: 'pending',
-      })
+        currentRequest: request,
+      }))
     },
     async cancelScan() {
       let scanId: string | null = null
@@ -124,7 +157,41 @@ function createScanStore() {
         return { ...state, status: 'cancelling' }
       })
       if (scanId) {
-        await cancelScanRequest(scanId)
+        await api.cancelScan(scanId)
+      }
+    },
+    async rescanCurrent() {
+      let request: StartScanRequest | null = null
+      update((state) => {
+        request = state.currentRequest
+        return state
+      })
+      if (request) {
+        const response = await api.startScan(request)
+        viewStore.setSelectedRootNodeId(null)
+        update((state) => ({
+          ...initialState,
+          volumes: state.volumes,
+          activeScanId: response.scan_id,
+          status: 'pending',
+          currentRequest: request,
+        }))
+      }
+    },
+    async refreshSnapshot() {
+      let scanId: string | null = null
+      update((state) => {
+        scanId = state.activeScanId
+        return state
+      })
+      if (!scanId) return
+      try {
+        replaceFromResult(await api.getScanSnapshot(scanId))
+      } catch (error) {
+        update((state) => ({
+          ...state,
+          lastFailure: error instanceof Error ? error.message : String(error),
+        }))
       }
     },
     selectNode(nodeId: number | null) {

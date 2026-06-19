@@ -12,14 +12,17 @@ fn main() {
 fn run() -> Result<(), String> {
     let args: Vec<String> = env::args().skip(1).collect();
     if args.is_empty() || args[0] != "scan" {
-        return Err("usage: cargo run -p fathom-cli -- scan <path> [--json]".into());
+        return Err("usage: cargo run -p fathom-cli -- scan <path> [--json] [--physical]".into());
     }
 
     let mut path: Option<PathBuf> = None;
     let mut json = false;
+    let mut physical = false;
     for argument in args.into_iter().skip(1) {
         if argument == "--json" {
             json = true;
+        } else if argument == "--physical" {
+            physical = true;
         } else if path.is_none() {
             path = Some(PathBuf::from(argument));
         } else {
@@ -28,9 +31,13 @@ fn run() -> Result<(), String> {
     }
 
     let path = path.ok_or_else(|| "missing scan path".to_string())?;
+    let options = ScanOptions {
+        calculate_physical_size: physical,
+        ..ScanOptions::new(path.clone())
+    };
     let result = scan_path(
         "cli-scan".into(),
-        ScanOptions::new(path.clone()),
+        options,
         CancellationToken::new(),
         Arc::new(FnEventSink::new(|_| {})),
     )
@@ -58,6 +65,9 @@ fn run() -> Result<(), String> {
         "Apparent size: {}",
         format_bytes(result.stats.apparent_bytes)
     );
+    if let Some(physical_bytes) = root.physical_bytes {
+        println!("Physical size: {}", format_bytes(physical_bytes));
+    }
     println!("File count: {}", root.file_count);
     println!("Directory count: {}", root.directory_count);
     println!("Error count: {}", result.stats.error_count);

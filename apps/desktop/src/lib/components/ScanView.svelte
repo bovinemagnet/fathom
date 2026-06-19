@@ -19,7 +19,7 @@
       {#if $viewStore.selectedView === 'treemap'}
         <TreemapView rootNodeId={currentRootId} />
       {:else if $viewStore.selectedView === 'sunburst'}
-        <SunburstView />
+        <SunburstView rootNodeId={currentRootId} />
       {:else}
         <ListView rootNodeId={currentRootId} />
       {/if}
